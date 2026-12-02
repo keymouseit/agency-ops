@@ -11,10 +11,9 @@ export default async function CheckInPage() {
   const session = await auth()
   if (!session?.user?.id) redirect('/login')
 
-  const memberId = session.user.id
   const weekOf = getWeekStart()
 
-  const [members, projects, existingProjectCheckIns, existingSelfScore] = await Promise.all([
+  const [members, projects] = await Promise.all([
     prisma.teamMember.findMany({ where: { active: true }, orderBy: { name: 'asc' } }),
     prisma.project.findMany({
       where: { status: { in: ['scoping', 'active', 'qa'] } },
@@ -28,6 +27,33 @@ export default async function CheckInPage() {
       },
       orderBy: { name: 'asc' },
     }),
+  ])
+
+  let member =
+    members.find(m => m.id === session.user.id) ??
+    (session.user.email
+      ? members.find(m => m.email.toLowerCase() === session.user.email!.toLowerCase())
+      : undefined)
+
+  if (!member) {
+    const dbMember =
+      (await prisma.teamMember.findUnique({ where: { id: session.user.id } })) ??
+      (session.user.email
+        ? await prisma.teamMember.findUnique({ where: { email: session.user.email } })
+        : null)
+    if (dbMember) member = dbMember
+  }
+
+  const memberId = member?.id ?? session.user.id
+  const currentMember = member
+    ? { id: member.id, name: member.name, role: member.role }
+    : {
+        id: session.user.id,
+        name: session.user.name ?? 'Team member',
+        role: session.user.role ?? 'Dev',
+      }
+
+  const [existingProjectCheckIns, existingSelfScore] = await Promise.all([
     prisma.projectCheckIn.findMany({
       where: { submittedById: memberId, weekOf },
       select: {
@@ -64,10 +90,11 @@ export default async function CheckInPage() {
     assigneeIds: p.assignees.map(a => a.memberId),
   }))
 
-  const member = members.find(m => m.id === memberId)
-  const availableProjects = member
-    ? checkInProjectsForMember(mappedProjects, memberId, member.role)
-    : []
+  const availableProjects = checkInProjectsForMember(
+    mappedProjects,
+    currentMember.id,
+    currentMember.role,
+  )
   const thisWeekCheckIns = existingProjectCheckIns.map(c => ({
     id: c.id,
     projectId: c.projectId,
@@ -103,6 +130,7 @@ export default async function CheckInPage() {
   return (
     <CheckInClient
       members={members}
+      currentMember={currentMember}
       projects={mappedProjects}
       thisWeekCheckIns={thisWeekCheckIns}
       selfScoreDone={selfScoreDone}

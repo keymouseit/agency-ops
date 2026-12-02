@@ -453,6 +453,7 @@ function SelfScoreDetailModal({
 
 export default function CheckInClient({
   members,
+  currentMember,
   projects,
   thisWeekCheckIns: thisWeekCheckInsProp = [],
   selfScoreDone: selfScoreDoneProp = false,
@@ -460,6 +461,7 @@ export default function CheckInClient({
   initialStep = 'project',
 }: {
   members: Member[]
+  currentMember?: Member
   projects: CheckInProject[]
   thisWeekCheckIns?: ThisWeekCheckIn[]
   selfScoreDone?: boolean
@@ -468,7 +470,7 @@ export default function CheckInClient({
 }) {
   const { data: session } = useSession()
   const [step, setStep] = useState<'project' | 'self' | 'done'>(initialStep)
-  const [memberId, setMemberId] = useState('')
+  const [memberId, setMemberId] = useState(currentMember?.id ?? '')
   const [scores, setScores] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -485,12 +487,12 @@ export default function CheckInClient({
   const router = useRouter()
 
   useEffect(() => {
-    if (session?.user?.id) {
+    if (!currentMember?.id && session?.user?.id) {
       setMemberId(session.user.id)
     }
-  }, [session])
+  }, [currentMember?.id, session])
 
-  const member = members.find(m => m.id === memberId)
+  const member = members.find(m => m.id === memberId) ?? currentMember
   const myProjects = useMemo(
     () => (member ? checkInProjectsForMember(projects, memberId, member.role) : []),
     [member, projects, memberId],

@@ -95,84 +95,169 @@ export default function QAProjectListCard({
       }`}
     >
       <div className="px-4 py-3.5 space-y-3">
-        {/* Title + primary status */}
-        <div className="min-w-0">
-          <div className="flex items-start gap-2">
+        <div className="md:flex md:items-start md:justify-between md:gap-4">
+          <div className="min-w-0 flex-1">
+            {/* Mobile / PWA header + meta (untouched) */}
+            <div className="md:hidden space-y-3">
+              {/* Title + primary status */}
+              <div className="min-w-0">
+                <div className="flex items-start gap-2">
+                  <Link
+                    href={detailHref}
+                    className="text-[15px] font-semibold text-gray-900 hover:text-gray-700 leading-snug break-words min-w-0 flex-1"
+                  >
+                    {project.name}
+                  </Link>
+                  <span
+                    className={`badge text-[10px] shrink-0 mt-0.5 ${STATUS_COLORS[project.status] ?? 'bg-gray-100 text-gray-700'}`}
+                  >
+                    {PROJECT_STATUS_LABELS[project.status] ?? project.status}
+                  </span>
+                </div>
+
+                {/* Secondary chips — single wrap row */}
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {qaStatus && (
+                    <span className={`badge text-[10px] ${qaStatus.cls}`}>{qaStatus.label}</span>
+                  )}
+                  {hasSignOff && <QASignOffBadge signed />}
+                  {overdue && <span className="badge text-[10px] bg-red-100 text-red-800">Overdue</span>}
+                  {project.qaSuggestedTestType && (
+                    <span className="badge text-[10px] bg-purple-100 text-purple-700 capitalize">
+                      {project.qaSuggestedTestType} test
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* People + due — compact two-line meta */}
+              <div className="space-y-1.5 text-sm text-gray-500">
+                <p className="leading-snug break-words">
+                  <span className="text-gray-400">Dev</span>{' '}
+                  {shortDisplayName(project.developer.name)}
+                  {project.bdMember && (
+                    <>
+                      <span className="text-gray-400 mx-3 text-base leading-none" aria-hidden>·</span>
+                      <span className="text-gray-400">BD</span>{' '}
+                      {shortDisplayName(project.bdMember.name)}
+                    </>
+                  )}
+                </p>
+                {project.estimatedEnd && (
+                  <p className="inline-flex items-center gap-1.5 leading-snug">
+                    <svg
+                      className="w-4 h-4 text-gray-400 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.75}
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span>
+                      <span className="text-gray-400">Due</span> {fmtDate(project.estimatedEnd)}
+                    </span>
+                  </p>
+                )}
+                {latestCycle && (
+                  <p className="leading-snug break-words text-gray-400">
+                    Last cycle {fmtDate(latestCycle.startedAt)} ·{' '}
+                    {shortDisplayName(latestCycle.conductedBy.name)} ·{' '}
+                    {latestCycle.cycleType.replace('_', ' ')}
+                  </p>
+                )}
+                {hasSignOff && project.releaseSignOff && (
+                  <p className="leading-snug break-words text-gray-400">
+                    Signed off {fmtDate(project.releaseSignOff.signedOffAt)} ·{' '}
+                    {shortDisplayName(project.releaseSignOff.signedOffBy.name)}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Desktop web header + meta — title + badges inline, meta in one line */}
+            <div className="hidden md:block">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <Link
+                  href={detailHref}
+                  className="text-base font-semibold text-gray-900 hover:text-gray-700"
+                >
+                  {project.name}
+                </Link>
+                <span
+                  className={`badge text-[11px] ${STATUS_COLORS[project.status] ?? 'bg-gray-100 text-gray-700'}`}
+                >
+                  {PROJECT_STATUS_LABELS[project.status] ?? project.status}
+                </span>
+                {qaStatus && (
+                  <span className={`badge text-[11px] ${qaStatus.cls}`}>{qaStatus.label}</span>
+                )}
+                {hasSignOff && <QASignOffBadge signed />}
+                {overdue && <span className="badge text-[11px] bg-red-100 text-red-800">Overdue</span>}
+                {project.qaSuggestedTestType && (
+                  <span className="badge text-[11px] bg-purple-100 text-purple-700 capitalize">
+                    {project.qaSuggestedTestType} test
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+                <span>
+                  <span className="text-gray-400">Dev</span>{' '}
+                  {shortDisplayName(project.developer.name)}
+                </span>
+                {project.bdMember && (
+                  <span>
+                    <span className="text-gray-400">BD</span>{' '}
+                    {shortDisplayName(project.bdMember.name)}
+                  </span>
+                )}
+                {project.estimatedEnd && (
+                  <span>
+                    <span className="text-gray-400">Due</span> {fmtDate(project.estimatedEnd)}
+                  </span>
+                )}
+                {latestCycle && (
+                  <span>
+                    <span className="text-gray-400">Last cycle</span>{' '}
+                    {fmtDate(latestCycle.startedAt)} ·{' '}
+                    {shortDisplayName(latestCycle.conductedBy.name)} ·{' '}
+                    {latestCycle.cycleType.replace('_', ' ')}
+                  </span>
+                )}
+                {hasSignOff && project.releaseSignOff && (
+                  <span>
+                    <span className="text-gray-400">Signed off</span>{' '}
+                    {fmtDate(project.releaseSignOff.signedOffAt)} ·{' '}
+                    {shortDisplayName(project.releaseSignOff.signedOffBy.name)}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop actions — stacked top-right */}
+          <div className="hidden md:flex flex-col items-end gap-2 shrink-0">
+            {showLog && (
+              <Link
+                href={detailHref}
+                className="btn-primary text-xs px-3 py-1.5 whitespace-nowrap"
+              >
+                + Log test cycle
+              </Link>
+            )}
             <Link
               href={detailHref}
-              className="text-[15px] font-semibold text-gray-900 hover:text-gray-700 leading-snug break-words min-w-0 flex-1"
+              className="btn-secondary text-xs px-3 py-1.5 whitespace-nowrap"
             >
-              {project.name}
+              Details →
             </Link>
-            <span
-              className={`badge text-[10px] shrink-0 mt-0.5 ${STATUS_COLORS[project.status] ?? 'bg-gray-100 text-gray-700'}`}
-            >
-              {PROJECT_STATUS_LABELS[project.status] ?? project.status}
-            </span>
           </div>
-
-          {/* Secondary chips — single wrap row */}
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {qaStatus && (
-              <span className={`badge text-[10px] ${qaStatus.cls}`}>{qaStatus.label}</span>
-            )}
-            {hasSignOff && <QASignOffBadge signed />}
-            {overdue && <span className="badge text-[10px] bg-red-100 text-red-800">Overdue</span>}
-            {project.qaSuggestedTestType && (
-              <span className="badge text-[10px] bg-purple-100 text-purple-700 capitalize">
-                {project.qaSuggestedTestType} test
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* People + due — compact two-line meta */}
-        <div className="space-y-1.5 text-sm text-gray-500">
-          <p className="leading-snug break-words">
-            <span className="text-gray-400">Dev</span>{' '}
-            {shortDisplayName(project.developer.name)}
-            {project.bdMember && (
-              <>
-                <span className="text-gray-400 mx-3 text-base leading-none" aria-hidden>·</span>
-                <span className="text-gray-400">BD</span>{' '}
-                {shortDisplayName(project.bdMember.name)}
-              </>
-            )}
-          </p>
-          {project.estimatedEnd && (
-            <p className="inline-flex items-center gap-1.5 leading-snug">
-              <svg
-                className="w-4 h-4 text-gray-400 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.75}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              <span>
-                <span className="text-gray-400">Due</span> {fmtDate(project.estimatedEnd)}
-              </span>
-            </p>
-          )}
-          {latestCycle && (
-            <p className="leading-snug break-words text-gray-400">
-              Last cycle {fmtDate(latestCycle.startedAt)} ·{' '}
-              {shortDisplayName(latestCycle.conductedBy.name)} ·{' '}
-              {latestCycle.cycleType.replace('_', ' ')}
-            </p>
-          )}
-          {hasSignOff && project.releaseSignOff && (
-            <p className="leading-snug break-words text-gray-400">
-              Signed off {fmtDate(project.releaseSignOff.signedOffAt)} ·{' '}
-              {shortDisplayName(project.releaseSignOff.signedOffBy.name)}
-            </p>
-          )}
         </div>
 
         {/* Progress */}
@@ -238,8 +323,8 @@ export default function QAProjectListCard({
           </div>
         )}
 
-        {/* Actions — full-width bottom row */}
-        <div className={`grid gap-2 pt-0.5 ${showLog ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        {/* Actions — full-width bottom row (mobile/PWA only) */}
+        <div className={`grid gap-2 pt-0.5 md:hidden ${showLog ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {showLog && (
             <Link
               href={detailHref}
